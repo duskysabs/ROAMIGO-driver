@@ -43,3 +43,5 @@ A separate production preview verified manifest discovery, 390px login/recovery 
 ## Delivery and deployment
 
 Feature branches target dev. Deployment is managed separately by the project owner. Configure BACKEND_API_URL for the deployed HTTPS backend, verify the Driver journey on the hosted PWA, then test physical Android install, offline recovery and the update prompt before presentation.
+
+Set server-only APP_ORIGIN=https://roamigo-driver.onrender.com on Render so mutation origin checks use the external HTTPS origin. Local development can leave it unset. Do not populate it from browser or forwarded headers.
