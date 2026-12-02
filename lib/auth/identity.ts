@@ -1,0 +1,2 @@
+export function record(v:unknown):v is Record<string,unknown>{return !!v&&typeof v==='object'&&!Array.isArray(v);}
+export function driverIdentity(value:unknown){if(!record(value)||!record(value.user)||typeof value.user.id!=='string'||!record(value.user.profile))return null;const user=value.user,profile=value.user.profile;if(profile.accountStatus!=='ACTIVE'||!(user.isDriver===true||profile.role==='DRIVER'))return null;return {id:user.id as string,name:[profile.firstName,profile.lastName].filter(v=>typeof v==='string').join(' ')||'Driver'};}
