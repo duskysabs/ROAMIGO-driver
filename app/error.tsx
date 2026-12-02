@@ -1,0 +1,1 @@
+'use client';import Button from '@/components/ui/button';export default function ErrorPage({reset}:{reset:()=>void}){return <main id='content' className='mx-auto max-w-lg space-y-5 p-6'><h1 className='text-2xl font-bold'>Workspace unavailable</h1><p>Your trip status has not been confirmed. Reconnect and try again.</p><Button onClick={reset}>Try again</Button></main>;}
