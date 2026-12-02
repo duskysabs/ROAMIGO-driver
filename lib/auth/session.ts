@@ -1,0 +1,3 @@
+import 'server-only';import {cookies} from 'next/headers';import {backendRequest} from '@/lib/api/backend';import {driverIdentity} from './identity';
+export const cookieName='roamigo_driver_access';
+export async function driverSession(){const token=(await cookies()).get(cookieName)?.value;if(!token)return {status:'anonymous' as const};try{const identity=driverIdentity(await backendRequest<unknown>('auth/me',{headers:{Authorization:'Bearer '+token}}));if(!identity)return {status:'denied' as const};await backendRequest('driver/me',{headers:{Authorization:'Bearer '+token}});return {status:'ready' as const,identity,token};}catch{return {status:'unavailable' as const};}}
