@@ -38,7 +38,7 @@ Driver quality CI runs these checks for PRs into dev and pushes to dev. Tests co
 
 On December 2, 2026, user-run identity and flow tests (4), lint and build passed. The integrated browser rehearsal then passed acceptance, en route, arrival, scheduled start, completion, all three post-trip checks and Staff release. Read-only database inspection confirmed completed records, immutable events, a released resource hold and both resources AVAILABLE. The backend required the transaction-timeout fix in ROAMIGO-backend PR #111.
 
-A separate production preview verified manifest discovery, 390px login/recovery layouts without horizontal overflow, offline navigation fallback after stopping the preview, and recovery after restoring it. Recovery correctly showed unavailable access while the backend was stopped. This does not establish physical Android installability or a full authenticated mobile rehearsal. New proxy/cache tests await CI and have not been rerun locally. Publishing is currently blocked because the authenticated account lacks repository write access.
+A separate production preview verified manifest discovery, 390px login/recovery layouts without horizontal overflow, offline navigation fallback after stopping the preview, and recovery after restoring it. Recovery correctly showed unavailable access while the backend was stopped. This does not establish physical Android installability or a full authenticated mobile rehearsal. New proxy/cache tests have not been rerun locally and are included in Driver quality CI.
 
 ## Delivery and deployment
 
