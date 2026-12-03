@@ -1,6 +1,6 @@
 # ROAMIGO Driver
 
-Separate mobile-first Driver PWA using Next.js, TypeScript and Tailwind CSS, as specified in Capstone Documentation (3), section 3.3.1 (PDF page 31). NestJS remains the authoritative backend. Staff turnaround review and release belong to ROAMIGO-frontend.
+Separate mobile-first Driver PWA using Next.js, TypeScript and Tailwind CSS, as specified in Capstone Documentation (3), section 3.3.1 (PDF page 31). NestJS remains the authoritative backend. Drivers complete their owned turnaround and explicitly confirm readiness; Staff inspect the recorded activity through booking details.
 
 ## Local setup
 
@@ -16,7 +16,7 @@ The Driver app uses port 3002 and the backend uses port 3014. Set BACKEND_API_UR
 
 ## Driver happy flow
 
-Sign in with a provisioned active Driver account. Open an assigned trip, accept before the response deadline, review approved stops, open navigation, mark en route and arrived, start within the scheduled interval, then complete the trip. Complete cleaning, inspection and refueling after performing the work. READY means awaiting Staff release. Reported issues block release until Staff review. Declining an assignment invokes backend recovery.
+Sign in with a provisioned active Driver account. Open an assigned trip, accept before the response deadline, review approved stops, open navigation, mark en route and arrived, start within the scheduled interval, then complete the trip. Complete cleaning, inspection and refueling after performing the work. READY means the Driver can confirm readiness after all checks. Reported issues block release until the owning Driver records their resolution; active maintenance still prevents release. Declining an assignment invokes backend recovery.
 
 The server verifies Driver identity and backend eligibility. Trip and checklist commands use same-origin allowlisted proxies, server-only session tokens, bounded notes and explicit confirmation. An uncertain response retains the command for retry. Refresh reloads authoritative state. Customer contact and stops are hidden after the assignment closes.
 
@@ -45,3 +45,10 @@ A separate production preview verified manifest discovery, 390px login/recovery 
 Feature branches target dev. Deployment is managed separately by the project owner. Configure BACKEND_API_URL for the deployed HTTPS backend, verify the Driver journey on the hosted PWA, then test physical Android install, offline recovery and the update prompt before presentation.
 
 Set server-only APP_ORIGIN=https://roamigo-driver.onrender.com on Render so mutation origin checks use the external HTTPS origin. Local development can leave it unset. Do not populate it from browser or forwarded headers.
+
+## Driver-owned readiness change
+
+The current local change adds owned issue resolution and explicit ready-for-bookings confirmation. It requires the matching backend endpoints and retains checklist, ownership, maintenance, hold and pairing safeguards. The earlier December 2 rehearsal describes the prior Staff-release flow; it does not verify this change. New command coverage is added, but tests, lint, build and a browser rehearsal have not run. No deployment or database mutation was performed.
+
+
+December 3 verification: the Driver-owned readiness flow passed in connected Chrome incognito against the approved non-production backend. A separate readiness-only fixture completed all checks, reported/resolved a synthetic issue, and released resources without Staff release. Staff Fleet and read-only database evidence showed both resources AVAILABLE, a released hold and one release event by the owning Driver. The fixture does not establish a new full quote/payment/trip rehearsal. Five focused Driver tests, lint and build passed after adding explicit `/driver/me` availability display and refining readiness wording. After the user restarted the production PWA process, the final browser check confirmed Current status: AVAILABLE.
