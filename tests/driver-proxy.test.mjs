@@ -34,7 +34,7 @@ test('unverified Driver sessions never forward commands', async () => {
 test('foreign origins, unknown actions and actor injection never reach the backend', async () => {
   for (const [action, body, origin, expected] of [
     ['start', {reason: 'Synthetic action'}, 'https://foreign.example', 403],
-    ['release', {reason: 'Synthetic action'}, 'https://driver.example', 400],
+    ['override-status', {reason: 'Synthetic action'}, 'https://driver.example', 400],
     ['start', {reason: 'Synthetic action', actorUserId: id}, 'https://driver.example', 400],
   ]) {
     const result = await harness('ready', action, body, origin);
@@ -61,3 +61,16 @@ test('verified Driver commands forward only the owned endpoint and server token'
  assert.equal(denied.response.status, 403); assert.equal(denied.calls.length, 0);
  } finally { if(previous===undefined)delete process.env.APP_ORIGIN;else process.env.APP_ORIGIN=previous; }
  });
+
+test('Driver readiness commands forward only owned turnaround endpoints', async () => {
+  for (const action of ['release', 'resolve-issue']) {
+    const result = await harness('ready', action);
+    assert.equal(result.response.status, 200);
+    assert.equal(result.calls.length, 1);
+    assert.equal(result.calls[0][0], 'driver/turnarounds/' + id + '/' + action);
+    assert.deepEqual(JSON.parse(result.calls[0][1].body), {reason: 'Synthetic action'});
+    const injected = await harness('ready', action, {reason: 'Synthetic action', actorUserId: id});
+    assert.equal(injected.response.status, 400);
+    assert.equal(injected.calls.length, 0);
+  }
+});
