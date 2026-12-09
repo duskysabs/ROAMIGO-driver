@@ -6,12 +6,13 @@ import type {
 } from "react";
 import { classNames } from "@/lib/ui/class-names";
 
-export type ButtonVariant = "primary" | "outline" | "quiet";
+export type ButtonVariant = "primary" | "outline" | "soft" | "quiet";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANT_STYLES: Record<ButtonVariant, string> = {
   primary: "bg-primary text-primary-foreground hover:bg-primary-hover",
   outline: "border border-primary text-primary hover:bg-surface-warm",
+  soft: "border border-primary/20 bg-surface-warm text-primary hover:border-primary/40 hover:bg-primary/10",
   quiet: "text-primary hover:bg-surface-warm",
 };
 
@@ -53,7 +54,7 @@ export default function Button({
   ...props
 }: ButtonProps) {
   const classes = classNames(
-    "inline-flex items-center justify-center rounded-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex items-center justify-center gap-2 rounded-xl text-center font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60",
     VARIANT_STYLES[variant],
     SIZE_STYLES[size],
     className,

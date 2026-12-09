@@ -55,10 +55,10 @@ async function readResponseBody(response: Response): Promise<unknown> {
   }
 }
 
-export async function backendRequest<T>(
+export async function backendResponse(
   path: string,
   init: RequestInit = {},
-): Promise<T> {
+): Promise<Response> {
   const requestUrl = new URL(path, `${getBackendBaseUrl()}/`);
 
   let response: Response;
@@ -77,15 +77,18 @@ export async function backendRequest<T>(
     );
   }
 
-  const body = await readResponseBody(response);
-
   if (!response.ok) {
     throw new BackendRequestError(
       "The backend request failed.",
       response.status,
-      body,
+      await readResponseBody(response),
     );
   }
 
-  return body as T;
+  return response;
+}
+
+export async function backendRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const response = await backendResponse(path, init);
+  return await readResponseBody(response) as T;
 }
