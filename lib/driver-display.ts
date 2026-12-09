@@ -11,7 +11,7 @@ export function turnaroundStatus(record: Turnaround) {
   const issuePending = Boolean(record.issueReportedAt && !record.issueResolvedAt);
   const title = issuePending
     ? "Awaiting Staff review"
-    : record.status === "READY" ? "Awaiting Staff release" : "Post-trip checks due";
+    : record.status === "READY" ? "Ready for release" : "Post-trip checks due";
   return { completed, issuePending, title };
 }
 

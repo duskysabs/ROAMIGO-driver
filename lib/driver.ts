@@ -44,7 +44,16 @@ export function command(id: string, action: string, body: unknown) {
   if (["CLEANING", "INSPECTION", "REFUELING"].includes(action)) {
     return { path: `driver/turnarounds/${id}/items/${action}/complete`, body: { reason } };
   }
+  if (action === "release" || action === "resolve-issue") {
+    return { path: `driver/turnarounds/${id}/${action}`, body: { reason } };
+  }
   if (action === "report-issue") return { path: `driver/turnarounds/${id}/report-issue`, body: { description: reason } };
   return null;
 }
 export const displayDate=(v:string)=>new Intl.DateTimeFormat('en-PH',{timeZone:'Asia/Manila',dateStyle:'medium',timeStyle:'short'}).format(new Date(v));
+
+export type DriverAvailability = {driverId:string;driverStatus:string;vehicle:{id:string;plateNumber:string;vehicleModel:string}|null};
+export function parseDriverAvailability(value:unknown):DriverAvailability {
+  if(!obj(value)||!uuid(value.driverId)||typeof value.driverStatus!=='string'||!['AVAILABLE','RESERVED','ASSIGNED','IN_TRIP','UNAVAILABLE','TURNAROUND'].includes(value.driverStatus)||!(value.vehicle===null||(obj(value.vehicle)&&uuid(value.vehicle.id)&&typeof value.vehicle.plateNumber==='string'&&typeof value.vehicle.vehicleModel==='string')))throw Error('Invalid Driver availability');
+  return value as DriverAvailability;
+}

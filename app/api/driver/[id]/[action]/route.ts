@@ -23,7 +23,7 @@ async function readIssueUpload(request: Request, contentType: string) {
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string; action: string }> }) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) return json({ message: "Origin denied" }, 403);
+  if (request.headers.get("origin") !== new URL(process.env.APP_ORIGIN || request.url).origin) return json({ message: "Origin denied" }, 403);
   const session = await driverSession();
   if (session.status !== "ready") {
     return json({ message: "Driver session unavailable" }, session.status === "unavailable" ? 503 : session.status === "anonymous" ? 401 : 403);

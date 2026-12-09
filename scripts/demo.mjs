@@ -32,7 +32,7 @@ const staff = {
   id: "00000000-0000-4000-8000-000000000008", email: "demo.staff@example.test", isDriver: false,
   profile: { role: "STAFF", accountStatus: "ACTIVE", firstName: "Demo", lastName: "Staff" },
 };
-const vehicle = { vehicleModel: "Toyota Hiace", plateNumber: "DEMO 001" };
+const vehicle = { id: "00000000-0000-4000-8000-000000000021", vehicleModel: "Toyota Hiace", plateNumber: "DEMO 001" };
 const stops = [
   { id: "00000000-0000-4000-8000-000000000011", sequenceNumber: 1, stopType: "PICKUP", locationName: "The Persimmon", formattedAddress: "Mabolo, Cebu City", latitude: "10.3135", longitude: "123.9121" },
   { id: "00000000-0000-4000-8000-000000000012", sequenceNumber: 2, stopType: "INTERMEDIATE", locationName: "Balamban", formattedAddress: "Balamban, Cebu", latitude: "10.505", longitude: "123.718" },
@@ -173,7 +173,12 @@ const backend = createServer(async (req, res) => {
   const closed = trip && ["ENDED", "DECLINED"].includes(trip.tripState);
 
   if (req.method === "GET") {
-    if (pathname === "/driver/me") return send(200, { driverId: userId, vehicle });
+    if (pathname === "/driver/me") {
+      const tripInProgress = assignments.some(({ trip }) => trip.tripState === "STARTED");
+      const checksInProgress = [...endedChecks.values()].some(({ status }) => status !== "RELEASED");
+      const driverStatus = tripInProgress ? "IN_TRIP" : checksInProgress ? "TURNAROUND" : "AVAILABLE";
+      return send(200, { driverId: userId, driverStatus, vehicle });
+    }
     if (pathname === "/driver/updates") {
       const trips = assignments.filter(({ trip }) => !["ENDED", "DECLINED"].includes(trip.tripState)).map(({ trip }) => ({
         id: trip.id, bookingId: trip.bookingId, departure: trip.startDatetime,
@@ -250,6 +255,23 @@ const backend = createServer(async (req, res) => {
 
   const checks = resource === "turnarounds" ? endedChecks.get(id) : undefined;
   if (req.method === "POST" && checks) {
+    if (action === "release" || action === "resolve-issue") {
+      const data = await body(req);
+      const reason = typeof data?.reason === "string" ? data.reason.trim() : "";
+      if (reason.length < 3 || reason.length > 500) return send(400, { message: "A valid action note is required." });
+      if (action === "release") {
+        if (checks.status === "RELEASED") return send(200, checks);
+        if (checks.status !== "READY") return send(409, { message: "Checks and issue review must be complete." });
+        checks.status = "RELEASED";
+      } else {
+        if (checks.status === "RELEASED" || !checks.issueReportedAt) return send(409, { message: "No unresolved issue." });
+        if (checks.issueResolvedAt) return send(200, checks);
+        checks.issueResolvedAt = new Date().toISOString();
+        checks.status = Object.values(checkFields).every((key) => checks[key]) ? "READY" : "OPEN";
+      }
+      appendFileSync(auditFile, JSON.stringify({ kind: "driver-turnaround", assignmentId: checks.assignmentId, action, reason }) + "\n", { mode: 0o600 });
+      return send(200, checks);
+    }
     if (action === "items" && operation === "complete" && Object.hasOwn(checkFields, item)) {
       const field = checkFields[item];
       const data = await body(req);

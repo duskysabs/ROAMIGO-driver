@@ -31,14 +31,14 @@ export default async function TurnaroundPage() {
       ) : !record || !progress ? (
         <Card padding="sm" className="space-y-3">
           <h2 className="text-lg font-extrabold tracking-tight">No active post-trip checks</h2>
-          <p className="text-sm text-muted-foreground">Checks appear after a trip ends and close when Staff releases the vehicle.</p>
+          <p className="text-sm text-muted-foreground">Checks appear after a trip and close once the vehicle is released.</p>
           <Button href="/" variant="outline">View assigned trips</Button>
         </Card>
       ) : (
         <>
           {progress.issuePending ? (
             <Alert variant="warning" title={progress.title}>
-              <p>Staff will review the vehicle issue before release.</p>
+              <p>Resolve the issue before releasing the vehicle. Staff can review the report.</p>
               {record.issueDescription ? <p className="mt-2 wrap-anywhere rounded-lg bg-background/65 px-3 py-2 text-foreground">{record.issueDescription}</p> : null}
               {record.issuePhotoIds.length ? (
                 <ul aria-label="Attached issue photos" className="mt-3 flex flex-wrap gap-2">
@@ -54,6 +54,9 @@ export default async function TurnaroundPage() {
                   })}
                 </ul>
               ) : null}
+              <div className="mt-3">
+                <DriverAction id={record.id} action="resolve-issue" label="Record issue resolution" expected="" />
+              </div>
             </Alert>
           ) : null}
           <Card padding="none" className="overflow-hidden">
@@ -62,7 +65,7 @@ export default async function TurnaroundPage() {
                 <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full border border-success-border bg-background text-base font-bold text-success">✓</span>
                 <div>
                   <h2 className="text-lg font-extrabold tracking-tight">{progress.title}</h2>
-                  <p className="text-sm text-muted-foreground">Staff will review the checks and release you and the vehicle.</p>
+                  <p className="text-sm text-muted-foreground">Confirm when you and the vehicle are ready for bookings.</p>
                 </div>
               </div>
             ) : null}
@@ -115,7 +118,8 @@ export default async function TurnaroundPage() {
               </ul>
             </div>
             {readyForRelease ? (
-              <div className="border-t border-border px-3.5 py-2.5 sm:px-4">
+              <div className="grid gap-2 border-t border-border px-3.5 py-2.5 sm:px-4">
+                <DriverAction id={record.id} action="release" label="Ready for bookings" expected="" />
                 <Button href="/" variant="soft" className="w-full">Back to My trips <span aria-hidden="true">→</span></Button>
               </div>
             ) : null}

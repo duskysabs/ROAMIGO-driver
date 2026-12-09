@@ -12,7 +12,7 @@ const commands = await source('../lib/driver.ts');
 const issuePhotos = await source('../lib/issue-photos.ts');
 const id = '00000000-0000-4000-8000-000000000001';
 let instance = 0;
-async function harness(status, action = 'start', body = {reason: 'Synthetic action'}, origin = 'https://driver.example') {
+async function harness(status, action = 'start', body = {reason: 'Synthetic action'}, origin = 'https://driver.example', requestOrigin = 'https://driver.example') {
   const mocks = url([
     'export const state={calls:[]};',
     'export const NextResponse={json:(...args)=>Response.json(...args)};',
@@ -25,7 +25,7 @@ async function harness(status, action = 'start', body = {reason: 'Synthetic acti
   const init = body instanceof FormData
     ? {method: 'POST', headers: {Origin: origin}, body}
     : {method: 'POST', headers: {Origin: origin, 'Content-Type': 'application/json'}, body: JSON.stringify(body)};
-  const response = await route.POST(new Request('https://driver.example/api/driver/' + id + '/' + action, init), {params: Promise.resolve({id, action})});
+  const response = await route.POST(new Request(requestOrigin + '/api/driver/' + id + '/' + action, init), {params: Promise.resolve({id, action})});
   return {response, calls: (await import(mocks)).state.calls};
 }
 test('unverified Driver sessions never forward commands', async () => {
@@ -38,7 +38,7 @@ test('unverified Driver sessions never forward commands', async () => {
 test('foreign origins, unknown actions and actor injection never reach the backend', async () => {
   for (const [action, body, origin, expected] of [
     ['start', {reason: 'Synthetic action'}, 'https://foreign.example', 403],
-    ['release', {reason: 'Synthetic action'}, 'https://driver.example', 400],
+    ['override-status', {reason: 'Synthetic action'}, 'https://driver.example', 400],
     ['start', {reason: 'Synthetic action', actorUserId: id}, 'https://driver.example', 400],
   ]) {
     const result = await harness('ready', action, body, origin);
@@ -74,4 +74,28 @@ test('vehicle issue photos are forwarded only with the validated issue descripti
   const injectedActor = await harness('ready', 'report-issue', upload);
   assert.equal(injectedActor.response.status, 400);
   assert.deepEqual(injectedActor.calls, []);
+});
+
+test('configured public HTTPS origin works behind an internal proxy and rejects forged origins', async () => {
+ const previous = process.env.APP_ORIGIN; process.env.APP_ORIGIN = 'https://driver.example';
+ try {
+ const body = {reason:'Synthetic action'};
+ const allowed = await harness('ready', 'start', body, 'https://driver.example', 'http://localhost:10000');
+ assert.equal(allowed.response.status, 200); assert.equal(allowed.calls.length, 1);
+ const denied = await harness('ready', 'start', body, 'https://foreign.example', 'http://localhost:10000');
+ assert.equal(denied.response.status, 403); assert.equal(denied.calls.length, 0);
+ } finally { if(previous===undefined)delete process.env.APP_ORIGIN;else process.env.APP_ORIGIN=previous; }
+ });
+
+test('Driver readiness commands forward only owned turnaround endpoints', async () => {
+  for (const action of ['release', 'resolve-issue']) {
+    const result = await harness('ready', action);
+    assert.equal(result.response.status, 200);
+    assert.equal(result.calls.length, 1);
+    assert.equal(result.calls[0][0], 'driver/turnarounds/' + id + '/' + action);
+    assert.deepEqual(JSON.parse(result.calls[0][1].body), {reason: 'Synthetic action'});
+    const injected = await harness('ready', action, {reason: 'Synthetic action', actorUserId: id});
+    assert.equal(injected.response.status, 400);
+    assert.equal(injected.calls.length, 0);
+  }
 });

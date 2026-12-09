@@ -32,7 +32,7 @@ function TurnaroundCard({ record, trip }: { record: ActiveTurnaround; trip?: Tri
         {trip ? <p className="wrap-anywhere text-sm text-muted-foreground">{trip.vehicle.vehicleModel} · {trip.vehicle.plateNumber}</p> : null}
       </div>
       <p className="text-sm text-muted-foreground">
-        {issuePending ? "Staff is reviewing the vehicle issue." : `${completed} of ${turnaroundChecks.length} checks complete`}
+        {issuePending ? "Resolve the vehicle issue before release." : `${completed} of ${turnaroundChecks.length} checks complete`}
       </p>
       <Button href="/turnaround" size="lg" variant={ready || issuePending ? "soft" : "primary"} className="w-full">
         {ready || issuePending ? "View post-trip checks" : "Open post-trip checks"} <span aria-hidden="true">→</span>
@@ -227,7 +227,7 @@ export default async function Home({
 
   return (
     <DriverShell section="today" driverId={session.identity.id}>
-      <DriverPageHeader title="My trips" description={session.identity.name} date={driverDay(new Date())} />
+      <DriverPageHeader title="My trips" description={`${session.identity.name} · ${session.availability.driverStatus.toLowerCase().replaceAll("_", " ")}`} date={driverDay(new Date())} />
 
       {turnaround ? (
         <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading trip status…</p>}>
