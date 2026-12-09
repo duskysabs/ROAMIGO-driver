@@ -42,5 +42,174 @@
   --color-danger-border: var(--danger-border);
 }
 
-body { margin:0; background:var(--surface-warm); color:var(--foreground); font-family:Arial,sans-serif; }
+body { margin:0; background:var(--surface-warm); color:var(--foreground); font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
 button,a,input { -webkit-tap-highlight-color:transparent; }
+
+html {
+  scroll-padding-bottom: 5rem;
+}
+
+html:has(.driver-action-content) {
+  scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom));
+}
+
+button, a {
+  touch-action: manipulation;
+}
+
+.driver-gutter {
+  padding-inline: clamp(0.75rem, 4vw, 1.5rem);
+}
+
+.driver-hero {
+  background:
+    radial-gradient(circle at 94% 15%, color-mix(in srgb, var(--primary-foreground) 11%, transparent) 0 2.25rem, transparent 2.3rem),
+    repeating-radial-gradient(circle at 94% 15%, transparent 0 3rem, color-mix(in srgb, var(--primary-foreground) 15%, transparent) 3.02rem 3.08rem, transparent 3.1rem 3.8rem),
+    linear-gradient(130deg, var(--primary-hover), var(--primary));
+  background-repeat: no-repeat;
+  background-size: 100% 100%, min(55%, 14rem) 100%, 100% 100%;
+  background-position: right;
+}
+
+.driver-dock {
+  box-shadow: 0 -0.35rem 1.25rem color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+.driver-leaflet-map.leaflet-container {
+  background: var(--surface-warm);
+  font: inherit;
+}
+
+.driver-leaflet-map.leaflet-container:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.driver-leaflet-map .leaflet-tile-pane {
+  filter: saturate(0.55);
+  opacity: 0.85;
+}
+
+.driver-map-control {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding-inline: 0.5rem;
+  background: var(--background);
+  color: var(--primary);
+  font-weight: 700;
+  box-shadow: 0 1px 4px #0002;
+}
+
+.driver-map-control:hover:not(:disabled) {
+  cursor: pointer;
+  background: var(--surface-warm);
+}
+
+.driver-map-control:disabled {
+  opacity: 0.65;
+}
+
+.driver-map-pin {
+  --pin-color: var(--primary);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  color: var(--primary-foreground);
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.driver-map-pin::before {
+  content: "";
+  position: absolute;
+  inset: 0.28rem;
+  z-index: -1;
+  border: 2px solid var(--background);
+  border-radius: inherit;
+  background: var(--pin-color);
+  box-shadow: 0 1px 5px #0004;
+}
+
+.driver-map-pin:hover {
+  --pin-color: var(--primary-hover);
+}
+
+.driver-map-pin-dropoff {
+  --pin-color: var(--foreground);
+}
+
+.driver-map-control:focus-visible,
+.driver-map-pin:focus-visible,
+.driver-map-directions:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.driver-leaflet-map .leaflet-popup-content-wrapper,
+.driver-leaflet-map .leaflet-popup-tip {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.driver-leaflet-map .leaflet-popup-content {
+  margin: 0.65rem 2.85rem 0.65rem 0.8rem;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.driver-leaflet-map .leaflet-popup-scrolled {
+  overscroll-behavior: contain;
+}
+
+.driver-leaflet-map .leaflet-popup-close-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.5rem;
+  color: var(--primary);
+}
+
+.driver-leaflet-map .leaflet-popup-close-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -3px;
+}
+
+.driver-map-stop-details {
+  overflow-wrap: anywhere;
+}
+
+.driver-map-stop-details > div + div {
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.5rem;
+}
+
+.driver-leaflet-map .driver-map-stop-details p {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+.driver-leaflet-map .driver-map-stop-details .driver-map-stop-type {
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.driver-leaflet-map .driver-map-directions {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
