@@ -14,6 +14,12 @@ pnpm dev
 
 The Driver app uses port 3002 and the backend uses port 3014. Set BACKEND_API_URL in the ignored .env.local. Never expose backend credentials through NEXT_PUBLIC variables.
 
+## Local demo account
+
+Run `pnpm build` once, then `pnpm demo` from this folder. Open `http://localhost:3012/login` and sign in as `demo.driver@example.test` with `Roamigo123`. The loopback demo starts with two fresh assignments on every launch. Use **DEMO 001** for the full trip and **DEMO 002** under **Other assignments** to practice declining. The same credentials work after every restart. The command prints the path to the saved notes for each run.
+
+To verify photo handoff, build `ROAMIGO-frontend` with `npm run build`, then run `pnpm demo 3017 ../ROAMIGO-frontend 3018` from this folder. Report a vehicle issue from Driver on port 3017. Sign in to Staff on port 3018 with `demo.staff@example.test` and `Roamigo123`, then open **Fleet Availability → Vehicle issues** to review the same report and photos.
+
 ## Driver happy flow
 
 Sign in with a provisioned active Driver account. Open an assigned trip, accept before the response deadline, review approved stops, open navigation, mark en route and arrived, start within the scheduled interval, then complete the trip. Complete cleaning, inspection and refueling after performing the work. READY means awaiting Staff release. Reported issues block release until Staff review. Declining an assignment invokes backend recovery.
